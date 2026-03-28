@@ -1,12 +1,12 @@
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
-import { colors } from '../utils/colors';
+import { colors } from '../../utils/colors';
 import { styles } from '../styles/Homestyle';
-import { useAuthNavigation } from '../navigation/useAuthNavigation';
+import { useAuthNavigation } from '../../navigation/useAuthNavigation';
 
 const images = {
-  logo: require('../assets/images/logo.png'),
-  banner: require('../assets/images/portada.png'),
+  logo: require('../../../assets/images/logo.png'),
+  banner: require('../../../assets/images/portada.png'),
 };
 
 const HomeScreen = () => {
