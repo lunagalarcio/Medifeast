@@ -9,6 +9,7 @@ import { styles } from '../styles/Singupstyle';
 import { RootStackParamList } from '../../navigation/types'; 
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthNavigation } from '../../navigation/useAuthNavigation';
+import { StorageService } from '../../services/StorageService';
 
 
 const SignUpScreen = () => {
@@ -36,24 +37,7 @@ const handleRegister = async () => {
   }
 
   try {
-    const response = await fetch('http://192.168.20.170:3000/api/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        name: nombre,
-        email,
-        password,
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Error al registrar');
-    }
-
+    await StorageService.saveUser({ name: nombre, email, password });
     Alert.alert('Éxito', 'Usuario registrado correctamente');
     goToLogin();
 

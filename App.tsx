@@ -7,6 +7,7 @@ import HomeScreen from './frontend/src/presentation/screens/HomeScreen';
 import LoginScreen from './frontend/src/presentation/screens/LoginScreen';
 import SignUpScreen from './frontend/src/presentation/screens/SignUpScreen';
 import Form from './frontend/src/presentation/screens/FormScreen';
+import RecipeScreen from './frontend/src/presentation/screens/RecipeScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -19,6 +20,7 @@ const App = () => {
         <Stack.Screen name="LOGIN" component={LoginScreen} />
         <Stack.Screen name="SIGNUP" component={SignUpScreen} />
         <Stack.Screen name="FORM" component={Form} />
+        <Stack.Screen name="RECIPE" component={RecipeScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   </AuthProvider>

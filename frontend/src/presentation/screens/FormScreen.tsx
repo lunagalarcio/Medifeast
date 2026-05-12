@@ -4,9 +4,12 @@ import { colors } from '../../utils/colors'
 import AntDesign from "react-native-vector-icons/AntDesign";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Dropdown } from 'react-native-element-dropdown';
 import { styles } from '../styles/Formstyle';
 import { useAuth } from '../../context/AuthContext';
+import { StorageService } from '../../services/StorageService';
+import { RootStackParamList } from '../../navigation/types';
 
 
 
@@ -31,13 +34,14 @@ const dataactividadfisica = [
 
 
 const FormScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [edad, setEdad] = useState('');
   const [peso, setPeso] = useState('');
   const [altura, setAltura] = useState('');
   const [genero, setGenero] = useState(null);
   const [enfermedad, setEnfermedad] = useState(null);
   const [actividadFisica, setActividadFisica] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const { userId } = useAuth();
 
 
@@ -51,15 +55,24 @@ const FormScreen = () => {
   };
 
 const handleForm = async () => {
+  console.log('========== INICIO handleForm ==========');
+  console.log('userId:', userId);
+  console.log('edad:', edad, 'peso:', peso, 'altura:', altura);
+  console.log('genero:', genero, 'enfermedad:', enfermedad, 'actividadFisica:', actividadFisica);
+  
   if (!edad || !peso || !altura || !genero || !enfermedad || !actividadFisica) {
+    console.log('ERROR: Campos incompletos');
     Alert.alert('Error', 'Por favor completa todos los campos');
     return;
   }
 
   if (!userId) { 
+    console.log('ERROR: No hay userId');
     Alert.alert('Error', 'Usuario no autenticado');
     return;
   }
+
+  setIsLoading(true);
 
   const formData = {
     userId,
@@ -71,28 +84,29 @@ const handleForm = async () => {
     actividadFisica,
   };
 
-  console.log('Enviando formulario:', formData);
+  console.log('formData preparado:', formData);
 
   try {
-    const response = await fetch('http://192.168.20.170:3000/api/form', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
-    });
+    console.log('Llamando StorageService.saveForm...');
+    const result = await StorageService.saveForm(formData);
+    console.log('StorageService.saveForm completado. Resultado:', result);
+    console.log('Formulario guardado exitosamente');
+    
+    console.log('Mostrando Alert...');
+    Alert.alert('Éxito', 'Formulario guardado correctamente', [
+      { text: 'OK', onPress: () => navigation.navigate('RECIPE') }
+    ]);
+    setIsLoading(false);
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Error al guardar');
-    }
-
-    Alert.alert('Formulario guardado correctamente');
-    // navigation.navigate('TABS');
   } catch (error: any) {
-    console.error('🚨 Error en handleForm:', error); // <<--- también importante
+    console.error('========== ERROR EN handleForm ==========');
+    console.error('Error completo:', error);
+    console.error('Error message:', error.message);
+    console.error('Error stack:', error.stack);
+    setIsLoading(false);
     Alert.alert('Error', error.message || 'No se pudo guardar el formulario');
   }
 };
-
 
 
   return (
@@ -212,8 +226,12 @@ const handleForm = async () => {
         />
       </View>
       <View>
-        <TouchableOpacity style={styles.continueBotton} onPress={handleForm}>
-          <Text style={styles.continueText}>Continuar</Text>
+        <TouchableOpacity 
+          style={[styles.continueBotton, isLoading && { opacity: 0.5 }]} 
+          onPress={handleForm}
+          disabled={isLoading}
+        >
+          <Text style={styles.continueText}>{isLoading ? 'Guardando...' : 'Continuar'}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

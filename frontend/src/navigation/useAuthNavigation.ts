@@ -9,6 +9,7 @@ export const useAuthNavigation = () => {
     goToLogin: () => navigation.navigate('LOGIN'),
     goToSignUp: () => navigation.navigate('SIGNUP'),
     goToForm: () => navigation.navigate('FORM'),
+    goToRecipe: () => navigation.navigate('RECIPE'),
     goBack: () => navigation.goBack(),
   };
 };

@@ -3,6 +3,7 @@ export type RootStackParamList = {
   LOGIN: undefined;
   SIGNUP: undefined;
   FORM: undefined;
+  RECIPE: undefined;
   TABS: undefined;
 };
  

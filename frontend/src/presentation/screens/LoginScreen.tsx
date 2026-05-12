@@ -10,6 +10,7 @@ import { RootStackParamList } from '../../navigation/types';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuthNavigation } from '../../navigation/useAuthNavigation'; 
 import { useAuth } from '../../context/AuthContext';
+import { StorageService } from '../../services/StorageService';
 
 
 const LoginScreen = () => {
@@ -18,7 +19,7 @@ const LoginScreen = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     
-    const { goToSignUp, goToForm, goBack } = useAuthNavigation();
+    const { goToSignUp, goToRecipe, goBack } = useAuthNavigation();
     const { setUserId } = useAuth(); 
 
 
@@ -38,24 +39,11 @@ const LoginScreen = () => {
   }
 
   try {
-    const response = await fetch('http://192.168.20.170:3000/api/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Credenciales inválidas');
-    }
-
-    setUserId(data.id); 
-    Alert.alert('Éxito', 'Sesión iniciada correctamente');
-    goToForm();
-
+    const user = await StorageService.login(email, password);
+    setUserId(user.id); 
+    Alert.alert('Éxito', 'Sesión iniciada correctamente', [
+      { text: 'OK', onPress: () => goToRecipe() }
+    ]);
 
   } catch (error: any) {
     console.error(error);
