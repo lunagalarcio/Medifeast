@@ -3,7 +3,7 @@ import { FormController } from '../controllers/formController';
 
 const router = express.Router();
 
-// Ruta para guardar el formulario del usuario
-router.post('/', FormController.saveForm);
+router.post('/', FormController.saveForm as any);
+router.get('/:userId', FormController.getForm as any);
 
 export default router;

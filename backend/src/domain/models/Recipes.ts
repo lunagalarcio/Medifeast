@@ -3,7 +3,7 @@ export interface Recipes {
   titulo: string;
   descripcion: string;
   categoria: 'desayuno' | 'almuerzo' | 'cena' | 'snack';
-  condicion: 'diabetes' | 'hipertension' | 'renal' | 'ninguna';
+  condicion: 'diabetes' | 'hipertension' | 'renal' | 'ninguna' | 'general' | null;
   tipo_dieta: 'vegana' | 'vegetariana' | 'omnivora';
   imagen_url: string;
   instrucciones: string;

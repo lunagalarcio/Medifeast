@@ -20,7 +20,6 @@ MediFeast es una aplicación que permite a los usuarios explorar recetas saludab
 - Expo (React Native)
 - TypeScript
 - React Navigation
-- AsyncStorage
 - React Native Paper
 
 ### Backend
@@ -28,8 +27,6 @@ MediFeast es una aplicación que permite a los usuarios explorar recetas saludab
 - Express
 - TypeScript
 - PostgreSQL
-- MongoDB
-- JWT Authentication
 - bcryptjs
 
 ## Estructura del Proyecto

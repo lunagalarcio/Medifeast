@@ -4,13 +4,19 @@ import { colors } from '../../utils/colors';
 import { styles } from '../styles/Homestyle';
 import { useAuthNavigation } from '../../navigation/useAuthNavigation';
 
+console.log('[MEDIFEAST] HomeScreen.tsx loaded');
+
 const images = {
   logo: require('../../../assets/images/logo.png'),
   banner: require('../../../assets/images/portada.png'),
 };
 
+console.log('[MEDIFEAST] HomeScreen images loaded');
+
 const HomeScreen = () => {
+  console.log('[MEDIFEAST] HomeScreen rendering');
   const { goToLogin, goToSignUp } = useAuthNavigation();
+  console.log('[MEDIFEAST] HomeScreen navigation ready');
 
   return (
     <View style={styles.container}>
@@ -36,5 +42,7 @@ const HomeScreen = () => {
     </View>
   );
 };
+
+console.log('[MEDIFEAST] HomeScreen component defined');
 
 export default HomeScreen;
