@@ -3,6 +3,8 @@
 -- =====================================================
 
 -- Eliminar tablas si existen (para reset)
+DROP TABLE IF EXISTS shopping_list_items CASCADE;
+DROP TABLE IF EXISTS shopping_lists CASCADE;
 DROP TABLE IF EXISTS weekly_menus CASCADE;
 DROP TABLE IF EXISTS user_favorites CASCADE;
 DROP TABLE IF EXISTS user_forms CASCADE;
@@ -66,6 +68,37 @@ CREATE TABLE user_favorites (
 );
 
 -- =====================================================
+-- TABLA: meal_tracking (registro de cumplimiento de comidas)
+-- =====================================================
+CREATE TABLE meal_tracking (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+    meal_type VARCHAR(20) NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'dinner', 'snack')),
+    tracking_date DATE NOT NULL,
+    tracking_time TIME NOT NULL DEFAULT CURRENT_TIME,
+    status VARCHAR(20) NOT NULL CHECK (status IN ('completed', 'partial', 'skipped')),
+    percentage INTEGER CHECK (percentage >= 0 AND percentage <= 100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
+-- TABLA: symptom_logs (registro de malestares después de comer)
+-- =====================================================
+CREATE TABLE symptom_logs (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    meal_tracking_id INTEGER REFERENCES meal_tracking(id) ON DELETE CASCADE,
+    recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+    symptom VARCHAR(30) NOT NULL CHECK (symptom IN ('inflamacion', 'dolor_abdominal', 'nauseas', 'sueno', 'ansiedad', 'acidez', 'dolor_cabeza', 'ninguno')),
+    intensity INTEGER CHECK (intensity >= 1 AND intensity <= 5),
+    time_after_eating VARCHAR(20) CHECK (time_after_eating IN ('inmediato', '30min', '1hora', '2horas', 'mas_2horas')),
+    notes TEXT,
+    tracking_date DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
 -- TABLA: weekly_menus (menú semanal personalizado)
 -- =====================================================
 CREATE TABLE weekly_menus (
@@ -82,6 +115,32 @@ CREATE TABLE weekly_menus (
 );
 
 -- =====================================================
+-- TABLA: shopping_lists (lista de compras semanal)
+-- =====================================================
+CREATE TABLE shopping_lists (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    week_start DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, week_start)
+);
+
+-- =====================================================
+-- TABLA: shopping_list_items (ingredientes de la lista)
+-- =====================================================
+CREATE TABLE shopping_list_items (
+    id SERIAL PRIMARY KEY,
+    shopping_list_id INTEGER NOT NULL REFERENCES shopping_lists(id) ON DELETE CASCADE,
+    ingredient_name VARCHAR(255) NOT NULL,
+    category VARCHAR(50) DEFAULT 'otros',
+    quantity VARCHAR(100),
+    unit VARCHAR(50),
+    purchased BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- =====================================================
 -- INDICES PARA MEJORAR RENDIMIENTO
 -- =====================================================
 CREATE INDEX idx_user_forms_user_id ON user_forms(user_id);
@@ -90,6 +149,11 @@ CREATE INDEX idx_recipes_categoria ON recipes(categoria);
 CREATE INDEX idx_recipes_condicion ON recipes(condicion);
 CREATE INDEX idx_recipes_tipo_dieta ON recipes(tipo_dieta);
 CREATE INDEX idx_weekly_menus_user_week ON weekly_menus(user_id, week_start);
+CREATE INDEX idx_shopping_lists_user_week ON shopping_lists(user_id, week_start);
+CREATE INDEX idx_shopping_list_items_list ON shopping_list_items(shopping_list_id);
+CREATE INDEX idx_meal_tracking_user_date ON meal_tracking(user_id, tracking_date);
+CREATE INDEX idx_symptom_logs_user_date ON symptom_logs(user_id, tracking_date);
+CREATE INDEX idx_symptom_logs_meal ON symptom_logs(meal_tracking_id);
 
 -- =====================================================
 -- DATOS DE PRUEBA: RECETAS

@@ -3,6 +3,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import RecipeScreen from '../presentation/screens/RecipeScreen';
 import WeeklyMenuScreen from '../presentation/screens/WeeklyMenuScreen';
+import StatsScreen from '../presentation/screens/StatsScreen';
+import ShoppingListScreen from '../presentation/screens/ShoppingListScreen';
 import { colors } from '../utils/colors';
 
 const Tab = createBottomTabNavigator();
@@ -23,7 +25,7 @@ const TabNavigator = () => {
           height: 60,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: 'bold',
         },
       }}
@@ -45,6 +47,26 @@ const TabNavigator = () => {
           tabBarLabel: 'Planner',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="calendar-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="SHOPPING_TAB"
+        component={ShoppingListScreen}
+        options={{
+          tabBarLabel: 'Compras',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="cart-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="STATS_TAB"
+        component={StatsScreen}
+        options={{
+          tabBarLabel: 'Estadísticas',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="stats-chart-outline" size={size} color={color} />
           ),
         }}
       />
